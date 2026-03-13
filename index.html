@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صفاوتي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(180deg, #000000 0%, #0a0010 50%, #000000 100%);
+            overflow: hidden;
+            font-family: 'Cairo', 'Amiri', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .scene {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 2s ease;
+        }
+
+        .scene.active {
+            display: flex;
+            animation: sceneFadeIn 2s ease-out;
+        }
+
+        @keyframes sceneFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .text-content {
+            text-align: center;
+            z-index: 20;
+            padding: 3rem;
+            max-width: 700px;
+            background: radial-gradient(ellipse at center, rgba(218, 112, 214, 0.1) 0%, transparent 70%);
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 100px rgba(218, 112, 214, 0.3);
+        }
+
+        .iraqi-text {
+            font-size: 2rem;
+            line-height: 2.5;
+            color: #ffb6c1;
+            text-shadow: 0 0 30px rgba(255, 182, 193, 1), 0 0 60px rgba(218, 112, 214, 0.8);
+            margin-bottom: 2rem;
+            white-space: pre-line;
+            font-weight: 600;
+            letter-spacing: 1px;
+            animation: textGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { text-shadow: 0 0 30px rgba(255, 182, 193, 1), 0 0 60px rgba(218, 112, 214, 0.8); }
+            50% { text-shadow: 0 0 50px rgba(255, 182, 193, 1), 0 0 100px rgba(218, 112, 214, 1); }
+        }
+
+        .btn {
+            background: linear-gradient(135deg, rgba(218, 112, 214, 0.2), rgba(255, 182, 193, 0.2));
+            border: 2px solid #da70d6;
+            color: #ffb6c1;
+            padding: 1.2rem 3.5rem;
+            font-size: 1.4rem;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            font-family: inherit;
+            box-shadow: 0 0 40px rgba(218, 112, 214, 0.6), inset 0 0 20px rgba(218, 112, 214, 0.1);
+            margin-top: 1.5rem;
+            font-weight: 700;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, rgba(218, 112, 214, 0.4), rgba(255, 182, 193, 0.4));
+            box-shadow: 0 0 80px rgba(218, 112, 214, 1), inset 0 0 40px rgba(218, 112, 214, 0.2);
+            transform: scale(1.08) translateY(-3px);
+            border-color: #ffb6c1;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        input[type="text"] {
+            background: linear-gradient(135deg, rgba(218, 112, 214, 0.15), rgba(255, 182, 193, 0.15));
+            border: 2px solid #da70d6;
+            color: #fff;
+            padding: 1.2rem 2.5rem;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            text-align: center;
+            margin: 1.5rem 0;
+            width: 350px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.4s ease;
+            font-weight: 600;
+            box-shadow: 0 0 30px rgba(218, 112, 214, 0.4);
+        }
+
+        input[type="text"]:focus {
+            box-shadow: 0 0 60px rgba(218, 112, 214, 1), inset 0 0 20px rgba(218, 112, 214, 0.1);
+            border-color: #ffb6c1;
+            transform: scale(1.02);
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255, 182, 193, 0.6);
+        }
+
+        .star {
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            filter: drop-shadow(0 0 20px #da70d6);
+        }
+
+        .star:hover {
+            transform: scale(1.8) rotate(15deg);
+            filter: drop-shadow(0 0 40px #ffb6c1) brightness(1.5);
+            animation: starSpin 0.6s ease-in-out;
+        }
+
+        @keyframes starSpin {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(2) rotate(180deg); }
+            100% { transform: scale(1.8) rotate(15deg); }
+        }
+
+        .message-card {
+            position: fixed;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.95), rgba(20, 0, 30, 0.95));
+            border: 3px solid #da70d6;
+            border-radius: 30px;
+            padding: 2.5rem;
+            max-width: 550px;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 0 100px rgba(218, 112, 214, 0.8), inset 0 0 50px rgba(218, 112, 214, 0.1);
+            animation: cardFloat 3s ease-in-out infinite, cardAppear 0.5s ease-out;
+            backdrop-filter: blur(20px);
+        }
+
+        @keyframes cardAppear {
+            from { 
+                opacity: 0;
+                transform: scale(0.8) translateY(50px);
+            }
+            to { 
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { 
+                transform: translateY(0);
+                box-shadow: 0 0 100px rgba(218, 112, 214, 0.8);
+            }
+            50% { 
+                transform: translateY(-25px);
+                box-shadow: 0 0 150px rgba(218, 112, 214, 1);
+            }
+        }
+
+        .timeline {
+            position: relative;
+            width: 80%;
+            max-width: 900px;
+            margin: 3rem auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #da70d6, #ffb6c1, #ff69b4, #da70d6);
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(218, 112, 214, 0.8);
+            animation: timelinePulse 3s ease-in-out infinite;
+        }
+
+        @keyframes timelinePulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(218, 112, 214, 0.8); }
+            50% { box-shadow: 0 0 60px rgba(218, 112, 214, 1); }
+        }
+
+        .timeline-item {
+            position: relative;
+            margin: 3rem 0;
+            width: 100%;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #da70d6, #ffb6c1);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(218, 112, 214, 1), 0 0 60px rgba(255, 182, 193, 0.6);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 30px rgba(218, 112, 214, 1); }
+            50% { transform: translateX(-50%) scale(1.2); box-shadow: 0 0 60px rgba(218, 112, 214, 1.5); }
+        }
+
+        .timeline-dot:hover {
+            transform: translateX(-50%) scale(1.5);
+            box-shadow: 0 0 80px rgba(218, 112, 214, 1.5), 0 0 120px rgba(255, 182, 193, 1);
+        }
+
+        .timeline-content {
+            position: absolute;
+            top: 0;
+            width: 45%;
+            background: linear-gradient(135deg, rgba(218, 112, 214, 0.15), rgba(255, 182, 193, 0.1));
+            padding: 2rem;
+            border-radius: 20px;
+            border: 2px solid rgba(218, 112, 214, 0.5);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 0 40px rgba(218, 112, 214, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content {
+            right: 55%;
+            text-align: left;
+        }
+
+        .timeline-item:nth-child(even) .timeline-content {
+            left: 55%;
+            text-align: right;
+        }
+
+        .timeline-item.active .timeline-content {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .room-svg {
+            width: 100%;
+            max-width: 900px;
+            height: 550px;
+            filter: drop-shadow(0 0 50px rgba(218, 112, 214, 0.6));
+        }
+
+        .secret-room {
+            background: radial-gradient(ellipse at center, #1a0a2e 0%, #0a0010 50%, #000000 100%);
+        }
+
+        .glowing-box, .letter-scroll, .light-orb {
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            filter: drop-shadow(0 0 20px rgba(218, 112, 214, 0.8));
+        }
+
+        .glowing-box:hover, .letter-scroll:hover, .light-orb:hover {
+            filter: drop-shadow(0 0 50px rgba(218, 112, 214, 1)) brightness(1.4);
+            transform: scale(1.1) translateY(-5px);
+        }
+
+        .final-name {
+            font-size: 6rem;
+            background: linear-gradient(45deg, #da70d6, #ffb6c1, #ff69b4, #ffb6c1, #da70d6);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 80px rgba(218, 112, 214, 1), 0 0 150px rgba(255, 182, 193, 0.8);
+            animation: nameFlow 4s ease-in-out infinite, pulse 2s ease-in-out infinite;
+            font-weight: 700;
+            font-family: 'Amiri', serif;
+        }
+
+        @keyframes nameFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.08); }
+        }
+
+        .hidden-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.98), rgba(20, 0, 30, 0.98));
+            border: 4px solid #da70d6;
+            padding: 4rem;
+            border-radius: 30px;
+            z-index: 1000;
+            display: none;
+            text-align: center;
+            box-shadow: 0 0 200px rgba(218, 112, 214, 1);
+            animation: secretAppear 0.5s ease-out;
+        }
+
+        @keyframes secretAppear {
+            from { 
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            to { 
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .ripple {
+            position: absolute;
+            border: 3px solid rgba(218, 112, 214, 0.8);
+            border-radius: 50%;
+            animation: rippleEffect 1.5s ease-out forwards;
+            pointer-events: none;
+            box-shadow: 0 0 40px rgba(218, 112, 214, 0.6);
+        }
+
+        @keyframes rippleEffect {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+                box-shadow: 0 0 0 20px rgba(218, 112, 214, 0.4);
+            }
+            100% {
+                width: 400px;
+                height: 400px;
+                opacity: 0;
+                box-shadow: 0 0 0 0 rgba(218, 112, 214, 0);
+            }
+        }
+
+        .floating-heart {
+            position: fixed;
+            font-size: 20px;
+            color: rgba(218, 112, 214, 0.6);
+            animation: floatHeart 4s linear forwards;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) scale(0);
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(90vh) scale(1);
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-10vh) scale(1.5);
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <!-- Scene 1: Digital Darkness -->
+    <div class="scene active" id="scene1">
+        <div class="text-content">
+            <p class="iraqi-text" id="scene1Text">مو كل شخص يكدر يوصل لهنا...
+هذا المكان انصنع بس الج</p>
+            <button class="btn" id="enterBtn" style="display: none;">ادخلي يا صفاوتي</button>
+        </div>
+    </div>
+
+    <!-- Scene 2: Identity Check -->
+    <div class="scene" id="scene2">
+        <div class="text-content">
+            <p class="iraqi-text">قبل لا تدخلين...
+جاوبيني على هذا السؤال</p>
+            <p class="iraqi-text" style="font-size: 1.4rem;">شنو الاسم الي اناديج بي دائماً؟</p>
+            <input type="text" id="nameInput" placeholder="اكتبي الإجابة هنا...">
+            <button class="btn" id="submitName">إرسال</button>
+        </div>
+    </div>
+
+    <!-- Scene 3: Digital Sky -->
+    <div class="scene" id="scene3">
+        <div class="text-content">
+            <p class="iraqi-text">كل نجمة بهالدنيا تمثل ذكرى بينا...
+المسي أي نجمة وشوفي شنو بيها</p>
+        </div>
+    </div>
+
+    <!-- Scene 4: Timeline -->
+    <div class="scene" id="scene4">
+        <div class="text-content">
+            <p class="iraqi-text">تذكري معايا كل لحظة عشناها سوة...</p>
+        </div>
+        <div class="timeline" id="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <p class="iraqi-text" style="font-size: 1.3rem;">اول رسالة بينا</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <p class="iraqi-text" style="font-size: 1.3rem;">اول مره ضحكنا سوة</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <p class="iraqi-text" style="font-size: 1.3rem;">اول مره كتلج صفاوتي</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <p class="iraqi-text" style="font-size: 1.3rem;">اول مره حسيت انج شخص مختلف</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scene 5: Secret Room -->
+    <div class="scene secret-room" id="scene5">
+        <div class="text-content">
+            <p class="iraqi-text">هذه الغرفة فيها أسراري كلها الج...</p>
+        </div>
+        <svg class="room-svg" viewBox="0 0 800 500">
+            <!-- Glowing Box -->
+            <g class="glowing-box" id="glowingBox">
+                <rect x="150" y="250" width="150" height="120" fill="#1a0a2e" stroke="#da70d6" stroke-width="3" rx="10"/>
+                <rect x="150" y="250" width="150" height="40" fill="#2a0a3e" stroke="#da70d6" stroke-width="3" rx="10"/>
+                <circle cx="225" cy="310" r="15" fill="#da70d6" opacity="0.8">
+                    <animate attributeName="opacity" values="0.8;0.4;0.8" dur="2s" repeatCount="indefinite"/>
+                </circle>
+            </g>
+            
+            <!-- Letter Scroll -->
+            <g class="letter-scroll" id="letterScroll">
+                <rect x="350" y="240" width="100" height="140" fill="#f5deb3" stroke="#ffb6c1" stroke-width="2" rx="5"/>
+                <path d="M350 250 Q400 270 450 250" stroke="#da70d6" stroke-width="2" fill="none"/>
+                <ellipse cx="400" cy="245" rx="50" ry="10" fill="#ffb6c1" opacity="0.6"/>
+                <ellipse cx="400" cy="375" rx="50" ry="10" fill="#ffb6c1" opacity="0.6"/>
+            </g>
+            
+            <!-- Light Orb -->
+            <g class="light-orb" id="lightOrb">
+                <circle cx="650" cy="200" r="40" fill="#ffb6c1" opacity="0.6">
+                    <animate attributeName="r" values="40;45;40" dur="3s" repeatCount="indefinite"/>
+                </circle>
+                <circle cx="650" cy="200" r="30" fill="#da70d6" opacity="0.8">
+                    <animate attributeName="opacity" values="0.8;0.5;0.8" dur="2s" repeatCount="indefinite"/>
+                </circle>
+                <circle cx="650" cy="200" r="20" fill="#fff">
+                    <animate attributeName="opacity" values="1;0.6;1" dur="1.5s" repeatCount="indefinite"/>
+                </circle>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Final Scene -->
+    <div class="scene" id="finalScene">
+        <div class="text-content">
+            <h1 class="final-name" id="finalName" style="display: none;">صفاوتي</h1>
+            <p class="iraqi-text" id="finalMessage" style="display: none;">يمكن هذا مجرد موقع صغير
+بس كل شي بيه انبنى الج</p>
+            <button class="btn" id="mysteryBtn">لا تضغطين هنا</button>
+        </div>
+    </div>
+
+    <!-- Message Card -->
+    <div class="message-card" id="messageCard">
+        <p class="iraqi-text" id="cardText" style="font-size: 1.4rem;"></p>
+        <button class="btn" onclick="closeMessageCard()" style="margin-top: 1rem; padding: 0.5rem 2rem; font-size: 1rem;">إغلاق</button>
+    </div>
+
+    <!-- Hidden Message -->
+    <div class="hidden-message" id="hiddenMessage">
+        <p class="iraqi-text">اذا وصلتي لهنا
+اعرفي ان هذا العالم كله انبنى الج</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
